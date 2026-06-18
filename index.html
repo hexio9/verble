@@ -75,7 +75,7 @@ header h1{font-size:28px;font-weight:800;letter-spacing:.16em;margin:0 0 0 .16em
 .key.wide{flex:1.5;font-size:12px}
 .key.correct{background:var(--correct)}.key.present{background:var(--present)}.key.absent{background:var(--absent)}
 .kspace{flex:.5}
-#replayBar{display:none;margin-top:6px}
+#replayBar{display:none;margin-top:6px;gap:8px;justify-content:center}
 #replayBar button{background:var(--correct);color:#fff;border:none;border-radius:6px;
  padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer}
 
@@ -130,7 +130,7 @@ header h1{font-size:28px;font-weight:800;letter-spacing:.16em;margin:0 0 0 .16em
  <div id="meta"></div>
  <div id="board"></div>
  <div id="keyboard"></div>
- <div id="replayBar"><button id="playAgainBtn">Play again</button></div>
+ <div id="replayBar"><button id="playAgainBtn">Play again</button><button id="replayCopyBtn">Copy result</button></div>
 </section>
 
 <div id="toast"></div>
@@ -260,9 +260,16 @@ function openReplay(p){
  metaEl.textContent=p.d+"  \u00b7  #"+p.n.toLocaleString()+"  \u00b7  "+(rec.won?rec.n+"/6":"X/6 \u2014 "+p.a.toUpperCase());
  startEl.style.display="none"; resultsEl.style.display="none"; statsEl.style.display="none";
  gameEl.style.display="flex"; backBtn.style.display="flex";
- kbEl.style.display="none"; replayBar.style.display="block";
+ kbEl.style.display="none"; replayBar.style.display="flex";
 }
 $("#playAgainBtn").onclick=()=>startGame(puzzle,false);
+$("#replayCopyBtn").onclick=()=>{
+ const rec=DB.games[puzzle.n]; if(!rec)return;
+ const head="Verble "+puzzle.n.toLocaleString()+" "+(rec.won?rec.n:"X")+"/6";
+ const grid=rec.guesses.map(g=>evaluate(g,puzzle.a).map(s=>EMOJI[s]).join("")).join("\n");
+ const txt=head+"\n\n"+grid;
+ Promise.resolve(copyText(txt)).then(ok=>toast(ok?"Copied to clipboard":"Press and hold to copy"));
+};
 
 function toast(m,ms){const d=document.createElement("div");d.className="tmsg";d.textContent=m;
  toastEl.appendChild(d);setTimeout(()=>d.remove(),ms||1100);}
